@@ -127,7 +127,9 @@ class CheckoutPage extends BasePage {
                     field.value = ''
                 }
             }, fieldId)
-            await browser.keys(value.split(''))
+            for (const character of value) {
+                await input.addValue(character)
+            }
         } finally {
             await browser.switchFrame(null)
         }
