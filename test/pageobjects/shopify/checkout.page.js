@@ -127,8 +127,19 @@ class CheckoutPage extends BasePage {
                     field.value = ''
                 }
             }, fieldId)
-            for (const character of value) {
+            for (const [index, character] of [...value].entries()) {
                 await input.addValue(character)
+                if (fieldId === 'expiry') {
+                    const expectedDigits = value.slice(0, index + 1)
+                    await browser.waitUntil(
+                        async () => (await input.getValue()).replace(/\D/g, '') === expectedDigits,
+                        {
+                            timeout: env.timeouts.wait,
+                            interval: 100,
+                            timeoutMsg: `Expiration field did not accept "${expectedDigits}"`
+                        }
+                    )
+                }
             }
         } finally {
             await browser.switchFrame(null)
